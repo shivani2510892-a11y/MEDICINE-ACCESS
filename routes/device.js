@@ -17,9 +17,15 @@ router.post('/dose', (req, res) => {
   const userId = getUserIdByDevice(device_id);
   if (!userId) return res.status(404).json({ success: false, message: 'Device not registered' });
 
-  const medicine = db.prepare('SELECT id, name FROM medicines WHERE user_id = ? AND rfid_uid = ? AND active = 1').get(userId, rfid_uid);
+  const medicine = db.prepare('SELECT id, name, current_quantity FROM medicines WHERE user_id = ? AND rfid_uid = ? AND active = 1').get(userId, rfid_uid);
   const medicineId = medicine ? medicine.id : null;
   try {
+    if (medicineId && status === 'taken' && medicine.current_quantity > 0) {
+      const newQuantity = Math.max(0, medicine.current_quantity - 1);
+      db.prepare('UPDATE medicines SET current_quantity = ? WHERE id = ? AND user_id = ?').run(newQuantity, medicineId, userId);
+      console.log(`[RFID] ${medicine_name || medicine.name} taken -> quantity ${newQuantity}`);
+    }
+
     db.prepare('INSERT INTO doses (user_id, medicine_id, slot, status, rfid_uid) VALUES (?, ?, ?, ?, ?)').run(userId, medicineId, slot, status, rfid_uid);
 
     let text = `${medicine_name || 'Medicine'} marked ${status}`;

@@ -5,7 +5,7 @@ const path = require('path');
 require('dotenv').config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT || 3000);
 
 app.use(cors());
 app.use(morgan('dev'));
@@ -33,4 +33,14 @@ app.get('/', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`MediGuide server running on http://localhost:${PORT}`);
+  console.log('RFID dose tracking is enabled. Scanning a tag will reduce stock and record the dose.');
+}).on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.warn(`Port ${PORT} is busy. Trying ${PORT + 1}...`);
+    app.listen(PORT + 1, () => {
+      console.log(`MediGuide server running on http://localhost:${PORT + 1}`);
+    });
+  } else {
+    throw err;
+  }
 });

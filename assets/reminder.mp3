@@ -1,0 +1,1 @@
+/* Mock audio file. Web Audio API synthesizer is used as a fallback to play alarms. */
