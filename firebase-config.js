@@ -25,7 +25,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ─── REPLACE THESE VALUES WITH YOUR FIREBASE PROJECT CONFIG ───
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey:            "YOUR_API_KEY",
   authDomain:        "YOUR_PROJECT_ID.firebaseapp.com",
   projectId:         "YOUR_PROJECT_ID",
@@ -34,6 +34,9 @@ const firebaseConfig = {
   appId:             "YOUR_APP_ID"
 };
 // ──────────────────────────────────────────────────────────────
+
+/** False until the placeholder values above are replaced. Cloud sync stays off until then. */
+export const isConfigured = !String(firebaseConfig.apiKey).startsWith("YOUR_");
 
 const app = initializeApp(firebaseConfig);
 

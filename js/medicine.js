@@ -136,6 +136,8 @@ const MedicineManager = {
             session: medData.session,
             beforeFood: medData.beforeFood,
             reminderTime: medData.reminderTime || '08:00',
+            slot: parseInt(medData.slot) || (window.Care ? Care.nextFreeSlot() : this.medicines.length + 1),
+            dose: (medData.dose || '1 tablet').trim(),
             status: 'Pending'
         };
 
@@ -167,7 +169,9 @@ const MedicineManager = {
             quantity: newQty,
             session: updatedData.session,
             beforeFood: updatedData.beforeFood,
-            reminderTime: updatedData.reminderTime
+            reminderTime: updatedData.reminderTime,
+            slot: parseInt(updatedData.slot) || this.medicines[medIndex].slot,
+            dose: (updatedData.dose || this.medicines[medIndex].dose || '1 tablet').trim()
         };
 
         // Sync quantities
@@ -214,6 +218,7 @@ const MedicineManager = {
         if (!med) return null;
 
         med.status = 'Taken';
+        med.statusDate = new Date().toDateString();
 
         // Check settings to see if auto quantity reduction is enabled
         const settings = StorageManager.getSettings();
@@ -241,16 +246,17 @@ const MedicineManager = {
     /**
      * Mark a medicine session as missed.
      */
-    markMissed(id) {
+    markMissed(id, histId) {
         const med = this.medicines.find(m => m.id === id);
         if (!med) return null;
 
         med.status = 'Missed';
+        med.statusDate = new Date().toDateString();
         StorageManager.saveMedicines(this.medicines);
 
         // Add history log entry
         StorageManager.addHistoryEntry({
-            id: 'hist-' + Math.random().toString(36).substr(2, 9),
+            id: histId || 'hist-' + Math.random().toString(36).substr(2, 9),
             name: med.name,
             rfid: med.rfid,
             session: med.session,
@@ -270,6 +276,7 @@ const MedicineManager = {
         if (!med) return null;
 
         med.status = 'Pending';
+        med.statusDate = new Date().toDateString();
         StorageManager.saveMedicines(this.medicines);
         return med;
     }

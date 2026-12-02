@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Medicines</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css">
+    <link rel="stylesheet" href="css/simple.css">
+</head>
+
+<body class="patient-page">
+
+    <header class="p-top">
+        <span class="p-clock" id="pClock">--:--</span>
+        <span class="p-sync" id="pSync" hidden title="Connected to caretaker"><i class="fa-solid fa-cloud"></i></span>
+        <button class="p-exit" id="pExit" title="Switch user" aria-label="Switch user">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+    </header>
+
+    <!-- All screens are drawn here by js/patient.js -->
+    <main class="p-screen" id="pScreen" aria-live="polite"></main>
+
+    <!-- Full-screen alarm -->
+    <div class="p-alarm" id="pAlarm" hidden>
+        <div class="p-alarm-bell"><i class="fa-solid fa-bell"></i></div>
+        <h1>TIME FOR YOUR MEDICINE</h1>
+        <p id="pAlarmSession">Morning session</p>
+        <button class="big-btn" id="pAlarmStart">START</button>
+    </div>
+
+    <!-- Fallback when this phone/browser cannot read NFC (e.g. desktop demo) -->
+    <div class="p-sheet" id="pSheet" hidden>
+        <div class="p-sheet-card">
+            <h2>Which sleeve did you scan?</h2>
+            <p>This device cannot read NFC tags, so tap the number on the sleeve you are holding.</p>
+            <div class="p-sheet-grid" id="pSheetGrid"></div>
+            <button class="link-btn" id="pSheetCancel">Cancel</button>
+        </div>
+    </div>
+
+    <audio id="reminderAudio" preload="auto">
+        <source src="assets/reminder.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="js/auth.js"></script>
+    <script>Auth.require('patient');</script>
+    <script src="js/storage.js"></script>
+    <script src="js/medicine.js"></script>
+    <script src="js/care.js"></script>
+    <script src="js/sync.js"></script>
+    <script src="js/patient.js"></script>
+</body>
+
+</html>

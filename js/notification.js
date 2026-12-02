@@ -228,9 +228,10 @@ const NotificationManager = {
 
                         // Trigger notifications
                         const foodText = med.beforeFood ? 'Before Food' : 'After Food';
+                        const patient = window.Auth ? Auth.getProfile().patientName : 'Patient';
                         this.trigger(
-                            `💊 Time to take your medicine`,
-                            `${med.name} (${med.session} Session - ${foodText}) is scheduled now.`,
+                            `💊 Medicine due now`,
+                            `${patient} should take ${med.name} (${med.session} Session - ${foodText}) now.`,
                             'reminder'
                         );
                     }

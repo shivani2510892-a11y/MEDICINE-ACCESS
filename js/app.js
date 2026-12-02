@@ -51,6 +51,8 @@ window.appOpenEditModal = function (id) {
     // Fill the form fields
     document.getElementById('medicineName').value = med.name;
     document.getElementById('rfidTag').value = med.rfid;
+    document.getElementById('slotNumber').value = med.slot || '';
+    document.getElementById('dose').value = med.dose || '1 tablet';
     document.getElementById('quantity').value = med.quantity;
     document.getElementById('reminderTime').value = med.reminderTime;
     document.getElementById('session').value = med.session;
@@ -159,6 +161,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const now = new Date();
         const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
         document.getElementById('reminderTime').value = timeStr;
+        if (window.Care) document.getElementById('slotNumber').value = Care.nextFreeSlot();
+        document.getElementById('dose').value = '1 tablet';
 
         medModal.querySelector('h2').textContent = 'Add New Medicine';
         medModal.querySelector('button[type="submit"]').textContent = 'Save Medicine';
@@ -187,7 +191,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const food = document.getElementById('food').value;
             const beforeFood = (food === 'Before Food');
 
-            const medData = { name, rfid, quantity, reminderTime, session, beforeFood };
+            const slot = document.getElementById('slotNumber').value;
+            const dose = document.getElementById('dose').value;
+
+            const medData = { name, rfid, quantity, reminderTime, session, beforeFood, slot, dose };
 
             if (editingMedId) {
                 MedicineManager.update(editingMedId, medData);

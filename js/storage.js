@@ -30,6 +30,7 @@ const StorageManager = {
     saveMedicines(medicines) {
         try {
             localStorage.setItem(this.KEYS.MEDICINES, JSON.stringify(medicines));
+            if (window.CloudSync) CloudSync.onLocalMedicines(medicines);
         } catch (e) {
             console.error("Error writing medicines to localStorage", e);
         }
@@ -64,9 +65,12 @@ const StorageManager = {
      */
     addHistoryEntry(entry) {
         const history = this.getHistory();
-        // Entry format: { id, name, rfid, session, status ('Taken' | 'Missed'), time (HH:MM AM/PM), date (locale string) }
+        // Entry format: { id, name, rfid, session, status ('Taken' | 'Missed'), time (HH:MM AM/PM), date (locale string), createdAt }
+        if (history.some(h => h.id === entry.id)) return; // deterministic ids (missed doses) may arrive twice
+        if (!entry.createdAt) entry.createdAt = Date.now();
         history.unshift(entry);
         this.saveHistory(history);
+        if (window.CloudSync) CloudSync.onLocalHistory(entry);
     },
 
     /**
@@ -120,7 +124,8 @@ const StorageManager = {
                     // Log remaining pending items from the previous tracked date as Missed
                     if (med.status === 'Pending' && lastDate) {
                         this.addHistoryEntry({
-                            id: Math.random().toString(36).substr(2, 9),
+                            // Same id on every device, so a synced log does not get duplicates.
+                            id: `hist-missed-${lastDate.replace(/\s+/g, '-')}-${med.id}`,
                             name: med.name,
                             rfid: med.rfid,
                             session: med.session,

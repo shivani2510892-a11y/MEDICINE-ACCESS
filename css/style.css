@@ -1657,3 +1657,156 @@ footer .footer-right {
         padding: 1.25rem;
     }
 }
+
+/* ════════ CARETAKER: slot chip, care settings, live toasts ════════ */
+.slot-chip {
+    display: inline-block;
+    min-width: 2rem;
+    padding: 0.05rem 0.4rem;
+    margin-right: 0.35rem;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.care-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-glass);
+}
+
+.care-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.care-form input[type="text"],
+.care-form input[type="number"],
+.care-form input[type="password"] {
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    color: var(--text-primary);
+    font: inherit;
+}
+
+.care-form .care-check {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text-primary);
+}
+
+.care-form button {
+    align-self: end;
+    padding: 0.8rem 1.2rem;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.care-saved { align-self: center; color: var(--success); font-weight: 600; }
+
+.toast-stack {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: min(360px, calc(100vw - 32px));
+}
+
+.toast {
+    background: var(--modal-bg);
+    border-left: 6px solid var(--primary);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    box-shadow: var(--shadow-lg);
+    color: var(--text-primary);
+    cursor: pointer;
+    animation: toastIn 0.25s ease-out;
+}
+.toast.success { border-left-color: var(--success); }
+.toast.warning { border-left-color: var(--danger); }
+.toast p { font-size: 0.85rem; color: var(--text-secondary); margin: 0.2rem 0; }
+.toast small { font-size: 0.7rem; color: var(--text-secondary); }
+
+@keyframes toastIn { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ════════ CARETAKER: cloud sync card ════════ */
+.sync-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-glass);
+}
+
+.sync-status { display: flex; align-items: flex-start; gap: 0.6rem; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.sync-status .sync-dot { margin-top: 0.35em; }
+.sync-help { font-size: 0.85rem; color: var(--text-secondary); max-width: 60ch; }
+.sync-link { font-size: 0.8rem; color: var(--text-secondary); word-break: break-all; }
+
+.sync-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text-secondary); flex-shrink: 0; }
+.sync-dot.on { background: var(--success); }
+.sync-dot.connecting { background: var(--warning); }
+.sync-dot.error, .sync-dot.not-configured { background: var(--danger); }
+
+.sync-code-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    max-width: 280px;
+}
+
+.sync-code-label input {
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.sync-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.sync-actions button {
+    padding: 0.7rem 1.1rem;
+    border-radius: 10px;
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sync-actions button.secondary { background: transparent; color: var(--primary); }
