@@ -361,3 +361,148 @@ button { font: inherit; cursor: pointer; }
 html:not([lang="en"]) .big-btn,
 html:not([lang="en"]) .p-eyebrow { letter-spacing: 0; }
 html:not([lang="en"]) .big-btn { font-size: 1.4rem; line-height: 1.25; padding: 0.6rem 1rem; }
+
+/* ───────────── LOGIN: caretaker ID, linking, setup ───────────── */
+
+.login-screen { display: flex; flex-direction: column; gap: 1.1rem; }
+.login-q { font-size: 1.4rem; font-weight: 700; text-align: center; color: var(--ink); }
+
+.id-input {
+    text-transform: uppercase;
+    letter-spacing: 0.15em !important;
+    font-size: 2rem !important;
+    font-weight: 800;
+}
+.id-input.small { font-size: 1.3rem !important; }
+.pin-hint.big { font-size: 1rem; }
+
+.id-show {
+    font-size: clamp(1.6rem, 9vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    text-align: center;
+    background: var(--surface);
+    border: 3px dashed var(--primary);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    color: var(--primary);
+    user-select: all;
+}
+
+.who-list { display: flex; flex-direction: column; gap: 0.9rem; }
+.role-card.who { min-height: 110px; border-color: var(--primary); }
+.role-card.who strong { font-size: 1.7rem; }
+
+.lang-row { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; }
+.lang-row button {
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.95rem;
+}
+.lang-row button.on { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+.setup-form label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 1rem; }
+.setup-form input:not([type="checkbox"]), .setup-form select {
+    font: inherit;
+    font-size: 1.1rem;
+    padding: 0.6rem 0.8rem;
+    border: 3px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--ink);
+    letter-spacing: normal;
+    text-align: left;
+}
+.setup-form #suPin { letter-spacing: 0.4em; text-align: center; font-size: 1.6rem; }
+
+.chips { border: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chips legend { font-weight: 600; font-size: 1rem; margin-bottom: 0.4rem; }
+.chip {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 0.4rem !important;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.9rem !important;
+    cursor: pointer;
+}
+.chip input { accent-color: var(--primary); width: 18px; height: 18px; }
+.chip:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+
+/* ───────────── PATIENT: important medicines ───────────── */
+
+.p-important {
+    align-self: center;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    background: #FEF3C7;
+    color: #92400E;
+    font-weight: 800;
+    font-size: 1.2rem;
+}
+.p-tile { position: relative; }
+.p-tile.important:not(.done) { border-color: #D97706; border-width: 4px; }
+.p-tile small {
+    position: absolute; bottom: 6px; left: 0; right: 0;
+    font-size: 0.75rem; font-weight: 700; color: #92400E;
+}
+.p-tile.important:not(.done)::before {
+    content: "★";
+    position: absolute; top: 4px; right: 10px;
+    font-size: 1.1rem; color: #D97706;
+}
+.p-slot.important { box-shadow: 0 0 0 8px #FBBF24; }
+
+/* ───────────── PATIENT: weak eyesight (high contrast) ───────────── */
+
+body.vision-weak {
+    --bg: #000; --surface: #111; --ink: #FFF; --ink-soft: #FFF;
+    --line: #FFF; --primary: #FFD400; --primary-ink: #000;
+    --ok: #4ADE80; --ok-soft: #052E16; --bad: #FF6B6B; --bad-soft: #450A0A;
+}
+body.vision-weak .big-btn { color: #000; border: 4px solid #fff; }
+body.vision-weak .p-slot { color: #000; }
+body.vision-weak .p-tile { border-width: 5px; }
+
+/* ───────────── PATIENT: blind, whole screen is one button ───────────── */
+
+.p-touch-area {
+    width: 100%;
+    min-height: calc(100vh - 120px);
+    border: none;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: #fff;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1.2rem;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+.p-touch-area .p-greet, .p-touch-area .p-title, .p-touch-area .p-lead, .p-touch-area .p-hint { color: inherit; }
+.p-touch-area .p-big-icon { color: inherit; font-size: 7rem; }
+.p-touch-go { font-size: 2.6rem; font-weight: 800; }
+.p-touch-area.yes { background: #047857; }
+.p-touch-area.no { background: #B91C1C; }
+.p-touch-area.taken { background: #475569; }
+body.vision-blind .p-exit { opacity: 0.25; }
+
+/* ───────────── PATIENT: weak hearing, colour flashing alarm ─────────────
+   Red, green, blue, yellow; 2 colour changes per second, under the 3-per-second
+   limit for photosensitive safety. Visible from across the room. */
+
+.p-alarm.flash { animation: alarm-flash 2s steps(1, end) infinite; }
+.p-alarm.flash .big-btn { color: #000; }
+@keyframes alarm-flash {
+    0% { background: #DC2626; }
+    25% { background: #16A34A; }
+    50% { background: #2563EB; }
+    75% { background: #EAB308; }
+}

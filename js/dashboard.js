@@ -315,7 +315,7 @@ const Dashboard = {
 
             tr.innerHTML = `
                 <td>
-                    <div style="font-weight: 500;"><span class="slot-chip">${String(med.slot || 0).padStart(2, '0')}</span> ${med.name}</div>
+                    <div style="font-weight: 500;"><span class="slot-chip">${String(med.slot || 0).padStart(2, '0')}</span> ${med.name}${window.Health && Health.isEssential(med) ? ` <span class="important-chip" title="Taken first, alerts sooner if missed"><i class="fa-solid fa-star"></i> ${Health.info(med.purpose).label}</span>` : ''}</div>
                     <small style="color: var(--text-secondary); font-size: 0.75rem;">${med.dose || '1 tablet'}</small><br>
                     <small style="color: var(--text-secondary); font-size: 0.75rem;">UID: ${med.rfid || 'N/A'}</small>
                 </td>

@@ -1,17 +1,9 @@
 {
-  "name": "mediguide-backend",
-  "version": "1.0.0",
-  "description": "MediGuide backend with Express and better-sqlite3",
-  "main": "server.js",
+  "name": "smartmed",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SmartMed: medicine reminders for grandparents (patient screen) and their caretakers, synced with Supabase",
   "scripts": {
-    "start": "node server.js",
-    "seed": "node seed.js"
-  },
-  "dependencies": {
-    "better-sqlite3": "^11.9.1",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.0",
-    "express": "^4.21.2",
-    "morgan": "^1.10.1"
+    "test": "node --test test/health.test.js test/i18n.test.js test/sync.test.js"
   }
 }

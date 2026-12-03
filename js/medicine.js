@@ -16,10 +16,14 @@ const MedicineManager = {
         StorageManager.checkDateReset();
 
         const stored = StorageManager.getMedicines();
-        if (stored && stored.length > 0) {
+        if (stored) {
             this.medicines = stored;
-        } else {
+        } else if (Auth.activePatientId() && Auth.getProfile().sampleMeds) {
+            // "Add sample medicines" was ticked when the patient was added.
             this.seedDefaultMedicines();
+        } else {
+            this.medicines = [];
+            if (Auth.activePatientId()) StorageManager.saveMedicines(this.medicines);
         }
     },
 
@@ -138,6 +142,7 @@ const MedicineManager = {
             reminderTime: medData.reminderTime || '08:00',
             slot: parseInt(medData.slot) || (window.Care ? Care.nextFreeSlot() : this.medicines.length + 1),
             dose: (medData.dose || '1 tablet').trim(),
+            purpose: medData.purpose || (window.Health ? Health.guessPurpose(medData.name) : 'other'),
             status: 'Pending'
         };
 
@@ -171,7 +176,8 @@ const MedicineManager = {
             beforeFood: updatedData.beforeFood,
             reminderTime: updatedData.reminderTime,
             slot: parseInt(updatedData.slot) || this.medicines[medIndex].slot,
-            dose: (updatedData.dose || this.medicines[medIndex].dose || '1 tablet').trim()
+            dose: (updatedData.dose || this.medicines[medIndex].dose || '1 tablet').trim(),
+            purpose: updatedData.purpose || this.medicines[medIndex].purpose || 'other'
         };
 
         // Sync quantities

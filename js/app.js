@@ -53,6 +53,7 @@ window.appOpenEditModal = function (id) {
     document.getElementById('rfidTag').value = med.rfid;
     document.getElementById('slotNumber').value = med.slot || '';
     document.getElementById('dose').value = med.dose || '1 tablet';
+    document.getElementById('purpose').value = med.purpose || '';
     document.getElementById('quantity').value = med.quantity;
     document.getElementById('reminderTime').value = med.reminderTime;
     document.getElementById('session').value = med.session;
@@ -163,6 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('reminderTime').value = timeStr;
         if (window.Care) document.getElementById('slotNumber').value = Care.nextFreeSlot();
         document.getElementById('dose').value = '1 tablet';
+        document.getElementById('purpose').value = '';
 
         medModal.querySelector('h2').textContent = 'Add New Medicine';
         medModal.querySelector('button[type="submit"]').textContent = 'Save Medicine';
@@ -194,7 +196,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const slot = document.getElementById('slotNumber').value;
             const dose = document.getElementById('dose').value;
 
-            const medData = { name, rfid, quantity, reminderTime, session, beforeFood, slot, dose };
+            // Empty = decide from the name (js/health.js), so the caretaker never has to sort medicines.
+            const purpose = document.getElementById('purpose').value || Health.guessPurpose(name);
+
+            const medData = { name, rfid, quantity, reminderTime, session, beforeFood, slot, dose, purpose };
 
             if (editingMedId) {
                 MedicineManager.update(editingMedId, medData);

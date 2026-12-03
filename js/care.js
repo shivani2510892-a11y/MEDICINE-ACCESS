@@ -74,6 +74,10 @@ const Care = {
                 med.dose = '1 tablet';
                 changed = true;
             }
+            if (!med.purpose) {
+                med.purpose = Health.guessPurpose(med.name);
+                changed = true;
+            }
             if (!med.statusDate) {
                 med.statusDate = today;
                 changed = true;
@@ -98,10 +102,12 @@ const Care = {
         this.ensureFields();
     },
 
+    /** A session's medicines, important ones first (see Health.compare). */
     sessionMeds(session) {
+        const profile = Auth.getProfile();
         return MedicineManager.getAll()
             .filter(m => m.session === session)
-            .sort((a, b) => (a.slot || 0) - (b.slot || 0));
+            .sort((a, b) => Health.compare(a, b, profile));
     },
 
     /** Earliest reminder time for a session, "HH:MM". */
@@ -148,6 +154,8 @@ const Care = {
             date: new Date().toDateString(),
             read: false,
             fromPatient: true,
+            patientId: Auth.activePatientId(),
+            patientName: Auth.getProfile().patientName,
             createdAt: Date.now()
         };
         list.unshift(alert);
@@ -162,7 +170,8 @@ const Care = {
     },
 
     medText(med) {
-        return `Medicine ${this.slotLabel(med)} (${med.name})`;
+        const purpose = window.Health && Health.isEssential(med) ? `, ${Health.info(med.purpose).label}` : '';
+        return `Medicine ${this.slotLabel(med)} (${med.name}${purpose})`;
     },
 
     /**
@@ -173,11 +182,18 @@ const Care = {
         this.reload();
         const profile = Auth.getProfile();
         const grace = Number(profile.missedAfterMinutes) || 30;
+        // Important medicines (sugar, BP, thyroid…) alert the caretaker in half the time.
+        const importantGrace = Math.max(10, Math.round(grace / 2));
         const day = this.dateKey();
+        const pid = Auth.activePatientId() || 'none';
         const missed = [];
 
         MedicineManager.getAll().forEach(med => {
-            if (med.status === 'Pending' && this.minutesSinceDue(med) >= grace) {
+            const limit = Health.isEssential(med) ? importantGrace : grace;
+            const late = this.minutesSinceDue(med);
+            const dueAt = Date.now() - late * 60000;
+            if (profile.createdAt && dueAt < profile.createdAt) return;   // due before the patient was set up
+            if (med.status === 'Pending' && late >= limit) {
                 // Fixed ids: the patient's and caretaker's phones may both run this check.
                 MedicineManager.markMissed(med.id, `hist-missed-${day}-${med.id}`);
                 missed.push(med);
@@ -185,15 +201,18 @@ const Care = {
         });
 
         this.SESSIONS.forEach(session => {
-            const inSession = missed.filter(m => m.session === session);
-            if (!inSession.length) return;
-            const list = inSession.map(m => this.medText(m)).join(', ');
-            this.alertCaretaker(
-                'warning',
-                '🚨 Medicine MISSED',
-                `${profile.patientName} has not taken ${list} (${session.toLowerCase()}). More than ${grace} minutes late.`,
-                `missed-${day}-${session}`
-            );
+            [true, false].forEach(important => {
+                const group = missed.filter(m => m.session === session && Health.isEssential(m) === important);
+                if (!group.length) return;
+                const list = group.map(m => this.medText(m)).join(', ');
+                const late = important ? importantGrace : grace;
+                this.alertCaretaker(
+                    'warning',
+                    important ? '🚨 IMPORTANT medicine MISSED' : '🚨 Medicine MISSED',
+                    `${profile.patientName} has not taken ${list} (${session.toLowerCase()}). More than ${late} minutes late.`,
+                    `missed-${pid}-${day}-${session}-${important ? 'important' : 'general'}`
+                );
+            });
         });
         return missed;
     }

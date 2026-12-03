@@ -122,62 +122,78 @@ PATCH https://firestore.googleapis.com/v1/projects/{PROJECT_ID}/databases/(defau
 
 ## Patient ↔ Caretaker Phone Sync
 
+Every caretaker has their own **Caretaker ID** (shown once when the account is created, and
+under **My Account**). One caretaker can look after many patients; each patient has exactly
+one caretaker.
+
 The patient screen (`patient.html`) and caretaker dashboard (`caretaker.html`) sync through
-Firestore once **both** of these are true:
+Firestore once `firebase-config.js` has your real project keys (Steps 1–4 above). Until then
+the "Connect Patient's Phone" card says *Firebase is not set up yet*, and each phone keeps
+working on its own.
 
-1. `firebase-config.js` has your real project keys (Steps 1–4 above). Until then the
-   caretaker's "Connect Patient's Phone" card says *Firebase is not set up yet*, and each
-   phone keeps working on its own.
-2. Both phones use the same **care code**.
+### Linking a patient's phone
 
-### Linking the two phones
+1. On the caretaker's phone: log in → **My Patients** → **Add patient**. Fill in age,
+   eyesight, hearing and health issues: these decide how the patient's screen behaves.
+2. On the patient's phone: open the app → **I take medicines** → type the Caretaker ID →
+   tap their own name. Or open the patient's **setup link** (Copy setup link) once, which
+   skips typing.
+3. The phone remembers this. It asks for the Caretaker ID again only if the app was not
+   used for 30 days.
 
-1. On the caretaker's phone: log in → **Connect Phone** in the menu → **Create new code**.
-2. Press **Copy patient link** and send it to yourself (WhatsApp, SMS…).
-3. Open that link **once** on the grandparent's phone and tap **I take medicines**.
-   A cloud icon next to the clock turns green when it is connected.
-
-A second caretaker can join by typing the same code into the card and pressing **Connect**.
+A caretaker on a new phone taps **I am the caretaker → I already have a Caretaker ID** and
+types the same ID; their patients come down from the cloud.
 
 ### What syncs
 
 | Firestore path | Contents |
 |---|---|
-| `households/{code}` | `profile`: patient name, alarm repeat, missed-alert delay, voice. **The caretaker PIN is never uploaded.** |
-| `households/{code}/medicines/{id}` | One document per medicine schedule entry, including today's status |
-| `households/{code}/alerts/{id}` | Taken / missed / wrong-medicine / reminder alerts for the caretaker |
-| `households/{code}/history/{id}` | Dose log |
+| `caretakers/{cid}` | Caretaker name, gender, health issues. **The PIN is never uploaded.** |
+| `caretakers/{cid}/patients/{pid}` | `profile`: name, age, gender, health issues, eyesight, hearing, language, alarm settings |
+| `caretakers/{cid}/patients/{pid}/medicines/{id}` | One document per medicine, including its purpose and today's status |
+| `caretakers/{cid}/patients/{pid}/history/{id}` | Dose log |
+| `caretakers/{cid}/alerts/{id}` | Taken / missed / wrong-medicine alerts from all patients (each has `patientId`) |
 
 Each phone keeps a local copy in the browser, so the app still works offline and catches up
-when the connection returns. When a phone joins a household that already has medicines,
-the cloud copy replaces that phone's local list.
+when the connection returns.
 
 ### Security rules for this stage
 
-The care code is the only thing protecting a household, so treat it like a password. Use rules
-that at least close everything outside `households`:
+The Caretaker ID is the only thing protecting a caretaker's patients, so treat it like a
+password. Use rules that at least close everything outside `caretakers`:
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /households/{code} {
-      allow get, write: if code.size() >= 8;
-      match /{collection}/{docId} {
-        allow read, write: if collection in ['medicines', 'alerts', 'history'];
+    match /caretakers/{cid} {
+      allow get, write: if cid.size() >= 8;
+      match /patients/{pid} {
+        allow read, write: if cid.size() >= 8;
+        match /{collection}/{docId} {
+          allow read, write: if collection in ['medicines', 'history'];
+        }
+      }
+      match /alerts/{id} {
+        allow read, write: if cid.size() >= 8;
       }
     }
   }
 }
 ```
 
-This is fine for a pilot, not for real patient data. Before that, add Firebase Authentication
-and keep a list of member user IDs on each household, then check `request.auth.uid` against it.
+The patient phone's alert listener filters by `patientId`; Firestore may ask you to create a
+single-field index the first time (the console error links straight to it).
+
+This is fine for a pilot, not for real patient data. Before that, add Firebase Authentication,
+store the caretaker's and each patient phone's user ID on the caretaker document, and check
+`request.auth.uid` against it.
 
 ### Testing sync without Firebase
 
-`node --test test/sync.test.js` runs the real app scripts as two separate "phones" connected
-through an in-memory stand-in for Firestore.
+`node --test test/sync.test.js` runs the real app scripts as separate "phones" (a caretaker,
+two patients, and a caretaker's second phone) connected through an in-memory stand-in for
+Firestore.
 
 ---
 

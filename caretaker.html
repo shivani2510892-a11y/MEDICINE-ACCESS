@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/style.css">
 
     <!-- Caretaker login guard -->
+    <script>window.SMARTMED_ROLE = 'caretaker';</script>
     <script src="js/auth.js"></script>
     <script>Auth.require('caretaker');</script>
 </head>
@@ -86,8 +87,15 @@
 
             <li>
                 <a href="#careSettings">
-                    <i class="fa-solid fa-user-gear"></i>
-                    Patient &amp; Alarms
+                    <i class="fa-solid fa-users"></i>
+                    My Patients
+                </a>
+            </li>
+
+            <li>
+                <a href="#account">
+                    <i class="fa-solid fa-id-badge"></i>
+                    My Account
                 </a>
             </li>
 
@@ -155,9 +163,9 @@
 
                     <div>
 
-                        <h4 id="patientNameNav">Meenakshi Paati</h4>
+                        <h4 id="patientNameNav">No patient yet</h4>
 
-                        <span>Your patient</span>
+                        <select id="patientSwitch" class="patient-switch" title="Switch patient"></select>
 
                     </div>
 
@@ -1048,6 +1056,10 @@
                         id="dose"
                         placeholder="Dose, e.g. 2 tablets (spoken in the patient's language)">
 
+                    <select id="purpose" title="What is this medicine for?">
+                        <option value="">Used for: decide from the name</option>
+                    </select>
+
                     <input
                         type="text"
                         id="rfidTag"
@@ -1313,59 +1325,136 @@
 
         </section>
 
-        <!-- ================= CARE SETTINGS ================= -->
+        <!-- ================= PATIENTS ================= -->
 
         <section id="careSettings" class="settings">
 
             <div class="section-title">
-                <h2>Patient &amp; Alarm Settings</h2>
+                <h2>My Patients</h2>
+                <button type="button" id="addPatientBtn" class="pt-add"><i class="fa-solid fa-user-plus"></i> Add patient</button>
             </div>
 
-            <form id="careForm" class="care-form">
+            <p class="pt-help">Medicines for sugar, BP, thyroid, heart and other long-term conditions are marked
+                <strong>Important</strong> automatically from the medicine name. They come first in every session and you are
+                alerted sooner if one is missed. The patient's screen adapts to their age, eyesight and hearing.</p>
 
-                <label>Patient name
-                    <input type="text" id="cfPatientName" required>
+            <div class="pt-list" id="patientList"></div>
+
+        </section>
+
+        <!-- ================= ADD / EDIT PATIENT ================= -->
+
+        <div class="modal" id="patientModal">
+            <div class="modal-content large pt-modal">
+                <span class="closePatient" id="closePatient" title="Close">&times;</span>
+                <h2 id="patientModalTitle">Add a patient</h2>
+                <p class="pt-help">Fill this in <strong>before</strong> the patient starts using the app. It decides how
+                    their screen looks and sounds.</p>
+
+                <form id="patientForm" class="care-form pt-form">
+                    <label>Patient's name
+                        <input type="text" id="pfName" required>
+                    </label>
+                    <label>Age
+                        <input type="number" id="pfAge" min="1" max="120" required>
+                    </label>
+                    <label>Gender
+                        <select id="pfGender">
+                            <option value="">Prefer not to say</option>
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </label>
+                    <label>Can they see?
+                        <select id="pfVision">
+                            <option value="good">Yes, sees well</option>
+                            <option value="weak">Weak eyesight (bigger text, high contrast)</option>
+                            <option value="blind">Cannot see (voice + touch-a-sleeve mode)</option>
+                        </select>
+                    </label>
+                    <label>Can they hear?
+                        <select id="pfHearing">
+                            <option value="good">Yes, hears well</option>
+                            <option value="weak">Hard of hearing (voice + flashing colours)</option>
+                            <option value="deaf">Cannot hear (flashing colours + vibration)</option>
+                        </select>
+                    </label>
+                    <fieldset class="pt-chips" id="pfConditions">
+                        <legend>Health issues</legend>
+                    </fieldset>
+                    <label>Language (screen and voice)
+                        <span class="care-lang-row">
+                            <select id="pfLanguage"></select>
+                            <button type="button" id="pfHear" class="care-hear" title="Hear a sample on this phone">
+                                <i class="fa-solid fa-volume-high"></i> Hear it
+                            </button>
+                        </span>
+                        <small id="pfVoiceNote" class="care-voice-note" hidden></small>
+                    </label>
+                    <label>Repeat alarm every (minutes)
+                        <input type="number" id="pfRepeat" min="1" max="60" required>
+                    </label>
+                    <label>Alert me if not taken after (minutes)
+                        <input type="number" id="pfMissed" min="5" max="240" required>
+                        <small>Important medicines alert in half this time.</small>
+                    </label>
+                    <label class="care-check">
+                        <input type="checkbox" id="pfVoice">
+                        Speak alarms and instructions aloud
+                    </label>
+                    <label class="care-check" id="pfSampleWrap">
+                        <input type="checkbox" id="pfSample">
+                        Start with sample medicines (demo)
+                    </label>
+                    <p class="pt-needs" id="pfNeeds"></p>
+                    <button type="submit" id="pfSubmit">Add patient</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================= MY ACCOUNT ================= -->
+
+        <section id="account" class="settings">
+
+            <div class="section-title">
+                <h2>My Account</h2>
+            </div>
+
+            <form id="accountForm" class="care-form">
+                <div class="acct-id">
+                    <span>Your Caretaker ID</span>
+                    <strong id="acctId"></strong>
+                    <small>Keep it private. A patient's phone asks for it once, and again only after 30 days without use.</small>
+                </div>
+                <label>Your name
+                    <input type="text" id="acctName" required>
                 </label>
-
-                <label>Caretaker name
-                    <input type="text" id="cfCaretakerName">
+                <label>Gender
+                    <select id="acctGender">
+                        <option value="">Prefer not to say</option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                        <option value="other">Other</option>
+                    </select>
                 </label>
-
-                <label>Repeat patient alarm every (minutes)
-                    <input type="number" id="cfRepeat" min="1" max="60" required>
+                <fieldset class="pt-chips" id="acctConditions">
+                    <legend>Your own health issues</legend>
+                </fieldset>
+                <label>Login email
+                    <input type="email" id="acctEmail" readonly>
                 </label>
-
-                <label>Alert me if not taken after (minutes)
-                    <input type="number" id="cfMissed" min="5" max="240" required>
+                <label>New password (leave empty to keep)
+                    <input type="password" id="acctPassword" minlength="6" autocomplete="new-password">
                 </label>
-
-                <label>Caretaker PIN
-                    <input type="password" id="cfPin" inputmode="numeric" minlength="4" maxlength="8" required>
-                </label>
-
-                <label>Patient's language (screen and voice)
-                    <span class="care-lang-row">
-                        <select id="cfLanguage"></select>
-                        <button type="button" id="cfHear" class="care-hear" title="Hear a sample on this phone">
-                            <i class="fa-solid fa-volume-high"></i> Hear it
-                        </button>
-                    </span>
-                    <small id="cfVoiceNote" class="care-voice-note" hidden></small>
-                </label>
-
-                <label class="care-check">
-                    <input type="checkbox" id="cfVoice">
-                    Speak alarms and instructions aloud (beeps if turned off)
-                </label>
-
-                <button type="submit">Save settings</button>
-                <span id="cfSaved" class="care-saved" hidden>Saved</span>
-
+                <p class="acct-error" id="acctError" hidden></p>
+                <button type="submit">Save account</button>
+                <span id="acctSaved" class="care-saved" hidden>Saved</span>
             </form>
 
         </section>
 
-        <!-- ================= CLOUD SYNC ================= -->
+        <!-- ================= CONNECT PATIENT'S PHONE ================= -->
 
         <section id="cloudSync" class="settings">
 
@@ -1380,23 +1469,16 @@
                 </p>
 
                 <p class="sync-help">
-                    Both phones use the same <strong>care code</strong>. Create a code here, then open the
-                    patient link once on the grandparent's phone. Taken, missed and wrong-medicine alerts
-                    will then reach this dashboard from their phone.
+                    On the patient's phone, open the app and tap <strong>I take medicines</strong>. It asks for your
+                    Caretaker ID <strong id="syncId"></strong> once, then shows their name. Or send them the setup link
+                    below, which skips typing. Taken, missed and wrong-medicine alerts from every patient arrive here.
                 </p>
 
-                <label class="sync-code-label">Care code
-                    <input type="text" id="syncCode" maxlength="14" autocomplete="off" placeholder="e.g. K7QM-28XD">
-                </label>
-
                 <div class="sync-actions">
-                    <button type="button" id="syncConnect">Connect</button>
-                    <button type="button" id="syncNew" class="secondary">Create new code</button>
-                    <button type="button" id="syncCopy" class="secondary">Copy patient link</button>
-                    <button type="button" id="syncOff" class="secondary">Turn off</button>
+                    <button type="button" id="syncCopy">Copy setup link for <span id="syncPatient"></span></button>
                 </div>
 
-                <p class="sync-link" id="syncLink" hidden></p>
+                <p class="sync-link" id="syncLink"></p>
 
             </div>
 
@@ -1459,6 +1541,7 @@
 
     <!-- ================= JAVASCRIPT FILES ================= -->
 
+    <script src="js/health.js"></script>
     <script src="js/storage.js"></script>
 
     <script src="js/medicine.js"></script>

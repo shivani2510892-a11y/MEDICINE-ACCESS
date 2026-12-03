@@ -1,33 +1,22 @@
-# MediGuide Backend
+# SmartMed
 
-This workspace now includes a Node.js + Express + better-sqlite3 backend for the MediGuide dashboard and device endpoints.
+Medicine reminders for grandparents, with a caretaker dashboard.
 
-## Setup
+- `index.html`: choose patient or caretaker. Caretakers sign up / log in with email and password. A patient's phone asks for the Caretaker ID once.
+- `patient.html`: the simple patient screen: spoken alarms in 9 Indian languages, NFC sleeve scanning, big text / high contrast, flashing alarm for poor hearing, and a "touch any sleeve" mode for blind patients.
+- `caretaker.html`: dashboard: patients, medicines, alerts (taken / missed / wrong medicine).
 
-```bash
-npm install
-node seed.js
-node server.js
-```
+## Setup (Supabase)
 
-The API is available at http://localhost:3000/api.
+1. Create a Supabase project.
+2. SQL Editor: paste `supabase/schema.sql` and press Run.
+3. Authentication → Sign In / Providers: turn on **Allow anonymous sign-ins** (patients' phones).
+4. Put the Project URL and publishable key in `supabase-config.js`. Both are public; never put the service_role key there.
 
-## Endpoints
+## Run
 
-- GET /api/medicines
-- POST /api/medicines
-- PUT /api/medicines/:id
-- DELETE /api/medicines/:id
-- POST /api/medicines/:id/refill
-- GET /api/history
-- GET /api/history/stats
-- GET /api/notifications
-- POST /api/notifications/mark-all-read
-- DELETE /api/notifications/:id
-- GET /api/dashboard/today
-- GET /api/settings
-- PUT /api/settings
-- POST /api/device/dose
-- POST /api/device/sos
-- POST /api/device/heartbeat
-- GET /api/device/config
+Serve the folder with any static server, for example `python -m http.server 5500`, and open http://localhost:5500.
+
+## Tests
+
+`npm test` (Node 18+, no install needed).

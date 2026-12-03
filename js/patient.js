@@ -11,6 +11,11 @@
  * until the dose is taken. With no voice for that language on the phone,
  * the alarm beeps instead. Every taken dose, wrong scan and missed dose is
  * sent to the caretaker feed (see js/care.js).
+ *
+ * Age, eyesight and hearing (set by the caretaker) adapt the screen, see
+ * Health.screenNeeds: bigger text, high contrast, slower speech, a flashing
+ * colour alarm for weak hearing, and for blind patients a "touch any sleeve"
+ * mode where the phone says yes / no for each sleeve held against it.
  */
 
 (function () {
@@ -22,7 +27,8 @@
         screen: 'home',
         flowSession: null,   // session locked in while the patient is going through steps
         beepTimer: null,
-        nfcAbort: null
+        nfcAbort: null,
+        touchPending: null   // blind mode: the medicine the phone just said "yes" to
     };
 
     const hasNfc = 'NDEFReader' in window;
@@ -41,8 +47,40 @@
         return Auth.getProfile();
     }
 
+    function needs() {
+        return Health.screenNeeds(profile());
+    }
+
+    /** Blind patients always get voice: it is how the app talks to them. */
     function voiceOn() {
-        return profile().voice !== false;
+        return needs().touchMode || (profile().voice !== false && needs().voice);
+    }
+
+    function purposeName(med) {
+        return t('purpose_' + (med.purpose || 'other'));
+    }
+
+    function importantBadge(med) {
+        if (!Health.isEssential(med)) return '';
+        return `<span class="p-important"><i class="fa-solid fa-star"></i> ${esc(t('important'))} · ${esc(purposeName(med))}</span>`;
+    }
+
+    function vibrate(pattern) {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    /** Bigger text, contrast and speech speed for this patient. */
+    function applyNeeds() {
+        const n = needs();
+        document.documentElement.style.fontSize = `${Math.round(20 * n.textScale)}px`;
+        document.body.classList.toggle('vision-weak', n.highContrast);
+        document.body.classList.toggle('vision-blind', n.touchMode);
+        document.body.classList.toggle('hearing-flash', n.flash);
+        Voice.rate = n.speechRate;
+    }
+
+    function scoped(base) {
+        return Auth.scopedKey(`${base}_${new Date().toDateString()}`);
     }
 
     function speak(key, vars) {
@@ -127,9 +165,23 @@
         }
 
         const tiles = meds.map(m => `
-            <div class="p-tile ${m.status === 'Taken' ? 'done' : ''}">
+            <div class="p-tile ${m.status === 'Taken' ? 'done' : ''} ${Health.isEssential(m) ? 'important' : ''}">
                 ${m.status === 'Taken' ? '<i class="fa-solid fa-check"></i>' : esc(Care.slotLabel(m))}
+                ${Health.isEssential(m) && m.status !== 'Taken' ? `<small>${esc(purposeName(m))}</small>` : ''}
             </div>`).join('');
+
+        // Blind patients: the whole screen is one button.
+        if (needs().touchMode) {
+            render('home', `
+                <button class="p-touch-area" id="startBtn">
+                    <span class="p-greet">${esc(greeting())}</span>
+                    <span class="p-lead">${esc(t('remaining', { n: remaining.length }))}</span>
+                    <span class="p-touch-go">${esc(t('start'))}</span>
+                </button>
+            `);
+            on('startBtn', startFlow);
+            return;
+        }
 
         render('home', `
             <h1 class="p-greet">${esc(greeting())}</h1>
@@ -148,7 +200,8 @@
     function startFlow() {
         stopAlarm();
         state.flowSession = Care.currentSession();
-        nextStep();
+        if (needs().touchMode) touchFlow();
+        else nextStep();
     }
 
     function nextStep() {
@@ -170,7 +223,8 @@
         render('step', `
             <p class="p-eyebrow">${esc(t('step', { i: taken + 1, n: meds.length }))}</p>
             <h1 class="p-title">${esc(t('pleaseTake'))}</h1>
-            <div class="p-slot">${esc(Care.slotLabel(med))}</div>
+            ${importantBadge(med)}
+            <div class="p-slot ${Health.isEssential(med) ? 'important' : ''}">${esc(Care.slotLabel(med))}</div>
             <div class="p-med">
                 <strong>${esc(med.name)}</strong>
                 <span>${esc(dose)}</span>
@@ -189,7 +243,7 @@
 
     async function scan(expected) {
         if (!hasNfc) {
-            openSheet(expected);
+            openSheet(Care.sessionMeds(activeSession()), m => handleScan(expected, m));
             return;
         }
 
@@ -250,16 +304,18 @@
             all.find(bySerial) || all.find(byText) || null;
     }
 
-    function openSheet(expected) {
+    /** Stand-in for an NFC tap where the browser cannot read NFC (desktop demo). */
+    function openSheet(meds, onPick) {
         const grid = document.getElementById('pSheetGrid');
         grid.innerHTML = '';
-        Care.sessionMeds(activeSession()).forEach(m => {
+        meds.forEach(m => {
             const b = document.createElement('button');
             b.className = 'p-tile';
             b.textContent = Care.slotLabel(m);
-            b.addEventListener('click', () => {
+            b.addEventListener('click', (e) => {
+                e.stopPropagation();
                 sheetEl.hidden = true;
-                handleScan(expected, m);
+                onPick(m);
             });
             grid.appendChild(b);
         });
@@ -300,7 +356,7 @@
             <button class="big-btn" id="tryAgain">${esc(t('tryAgain'))}</button>
         `);
         speak('say_wrong', { n: Number(expected.slot) });
-        if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+        vibrate([300, 150, 300]);
         on('tryAgain', () => stepScreen(expected, true));
     }
 
@@ -310,6 +366,7 @@
         render('verified', `
             <div class="p-big-icon ok"><i class="fa-solid fa-circle-check"></i></div>
             <h1 class="p-title ok">${esc(t('verifiedTitle'))}</h1>
+            ${importantBadge(med)}
             <div class="p-slot small">${esc(Care.slotLabel(med))}</div>
             <div class="p-med">
                 <strong>${esc(t('medicineN', { slot: Care.slotLabel(med) }))}</strong>
@@ -323,17 +380,21 @@
         on('confirmBtn', () => confirmTaken(med));
     }
 
-    function confirmTaken(med) {
+    function recordTaken(med) {
         Care.reload();
         const p = profile();
         const wasLate = med.status === 'Missed';
         MedicineManager.markTaken(med.id);
+        Auth.touchLink();
         Care.alertCaretaker(
             'success',
             wasLate ? '✅ Medicine taken (late)' : '✅ Medicine taken',
             `${p.patientName} took ${Care.medText(med)} at ${Care.nowTime12()}.`
         );
+    }
 
+    function confirmTaken(med) {
+        recordTaken(med);
         const left = Care.sessionMeds(activeSession()).filter(m => m.status !== 'Taken').length;
         if (left === 0) {
             doneScreen();
@@ -368,7 +429,7 @@
     function doneScreen() {
         const session = activeSession();
         const p = profile();
-        const key = `smartmed_done_${new Date().toDateString()}_${session}`;
+        const key = scoped(`smartmed_done_${session}`);
         try {
             if (!localStorage.getItem(key)) {
                 localStorage.setItem(key, '1');
@@ -389,7 +450,118 @@
         `);
         speak('say_done');
         state.flowSession = null;
+        state.touchPending = null;
+        stopNfc();
         on('homeBtn', homeScreen);
+    }
+
+    // ───────────── blind mode: touch any sleeve ─────────────
+    //
+    // A blind patient cannot read sleeve numbers, so the order does not matter:
+    // they pick up any sleeve and hold it to the phone. The phone answers out
+    // loud (and with a vibration pattern):
+    //   yes    -> "this is your sugar medicine, take 1 tablet, then tap the screen"
+    //   no     -> "don't take this one now, put it back"
+    //   taken  -> "you already took this one"
+    // Tapping anywhere confirms the dose.
+
+    function touchScreen(kind, text) {
+        const icon = { ready: 'fa-hand-holding-medical', yes: 'fa-circle-check', no: 'fa-circle-xmark', taken: 'fa-circle-check' }[kind];
+        render('touch', `
+            <button class="p-touch-area ${kind}" id="touchArea" aria-live="assertive">
+                <span class="p-big-icon"><i class="fa-solid ${icon}"></i></span>
+                <span class="p-title">${esc(text)}</span>
+                <span class="p-hint">${esc(kind === 'yes' ? t('tapAnywhere') : t('touchHelp'))}</span>
+            </button>
+        `);
+        on('touchArea', onTouchTap);
+    }
+
+    function touchFlow() {
+        state.touchPending = null;
+        const left = Care.sessionMeds(activeSession()).filter(m => m.status !== 'Taken');
+        if (!left.length) {
+            doneScreen();
+            return;
+        }
+        touchScreen('ready', t('touchTitle'));
+        speak('say_touch_start');
+        listenForSleeves();
+    }
+
+    function onTouchTap() {
+        const med = state.touchPending;
+        if (!med) {
+            // Nothing to confirm yet: repeat the instruction, or offer the demo picker.
+            speak('say_touch_start');
+            if (!hasNfc) openSheet(MedicineManager.getAll(), onSleeve);
+            return;
+        }
+        state.touchPending = null;
+        recordTaken(med);
+        vibrate([80, 60, 80, 60, 400]);
+        const left = Care.sessionMeds(activeSession()).filter(m => m.status !== 'Taken').length;
+        if (!left) {
+            doneScreen();
+            return;
+        }
+        touchScreen('ready', t('touchTitle'));
+        speak('say_touch_left', { n: left });
+    }
+
+    function onSleeve(med) {
+        Care.reload();
+        const fresh = med && MedicineManager.getAll().find(m => m.id === med.id);
+        const due = fresh && fresh.session === activeSession();
+        if (!fresh) {
+            state.touchPending = null;
+            touchScreen('no', t('scannedUnknown'));
+            speak('say_touch_unknown');
+            vibrate([120, 80, 120, 80, 120]);
+        } else if (due && fresh.status === 'Taken') {
+            state.touchPending = null;
+            touchScreen('taken', t('takenTitle'));
+            speak('say_touch_taken');
+            vibrate([120, 80, 120]);
+        } else if (due) {
+            state.touchPending = fresh;
+            const dose = I18N.dose(fresh);
+            touchScreen('yes', `${t('verifiedTitle')} · ${dose}`);
+            speak('say_touch_yes', { purpose: purposeName(fresh), dose });
+            vibrate([600]);
+        } else {
+            state.touchPending = null;
+            touchScreen('no', t('dontTakeNow'));
+            speak('say_touch_no');
+            vibrate([120, 80, 120, 80, 120]);
+        }
+    }
+
+    /** Keep NFC listening for the whole blind-mode session, one sleeve after another. */
+    async function listenForSleeves() {
+        if (!hasNfc) return;
+        stopNfc();
+        try {
+            const reader = new NDEFReader();
+            state.nfcAbort = new AbortController();
+            await reader.scan({ signal: state.nfcAbort.signal });
+            reader.onreading = (event) => {
+                let text = null;
+                for (const record of event.message.records || []) {
+                    if (record.recordType === 'text') text = new TextDecoder(record.encoding || 'utf-8').decode(record.data);
+                }
+                onSleeve(findScanned({ serial: event.serialNumber || '', text }));
+            };
+        } catch (err) {
+            if (err && err.name !== 'AbortError') speak('allowNfc');
+        }
+    }
+
+    function stopNfc() {
+        if (state.nfcAbort) {
+            try { state.nfcAbort.abort(); } catch (e) { /* ignore */ }
+        }
+        state.nfcAbort = null;
     }
 
     // ───────────── alarms ─────────────
@@ -429,7 +601,9 @@
         } else {
             startBeeps();
         }
-        if (navigator.vibrate) navigator.vibrate([600, 300, 600, 300, 600]);
+        // Weak hearing: the whole screen flashes colours (see .p-alarm.flash) and vibrates longer.
+        alarmEl.classList.toggle('flash', needs().flash);
+        vibrate(needs().flash ? [1000, 300, 1000, 300, 1000, 300, 1000] : [600, 300, 600, 300, 600]);
 
         if ('Notification' in window && Notification.permission === 'granted') {
             try {
@@ -454,7 +628,7 @@
 
         const inFlow = !!state.flowSession;
         if (due.length && !inFlow && alarmEl.hidden) {
-            const key = `smartmed_last_ring_${new Date().toDateString()}_${session}`;
+            const key = scoped(`smartmed_last_ring_${session}`);
             const repeatMs = (Number(profile().repeatMinutes) || 5) * 60000;
             let last = 0;
             try { last = Number(localStorage.getItem(key)) || 0; } catch (e) { }
@@ -509,12 +683,18 @@
         MedicineManager.init();
         Care.ensureFields();
         Voice.init();
+        applyNeeds();
         applyLanguage();
+        Auth.touchLink();
 
         updateClock();
         setInterval(updateClock, 15000);
 
         on('pAlarmStart', startFlow);
+        // Blind patients: a tap anywhere on the alarm starts.
+        alarmEl.addEventListener('click', (e) => {
+            if (needs().touchMode && !e.target.closest('#pAlarmStart')) startFlow();
+        });
         on('pExit', () => {
             if (confirm(t('exitConfirm'))) Auth.logout('patient');
         });
@@ -524,6 +704,7 @@
             if (e.key === StorageManager.KEYS.MEDICINES && state.screen === 'home') homeScreen();
             // Caretaker changed the language.
             if (e.key === Auth.PROFILE_KEY) {
+                applyNeeds();
                 applyLanguage();
                 if (state.screen === 'home') homeScreen();
             }

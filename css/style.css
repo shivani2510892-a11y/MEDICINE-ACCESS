@@ -1835,3 +1835,67 @@ footer .footer-right {
 }
 
 .care-voice-note { color: var(--warning); font-size: 0.78rem; line-height: 1.4; }
+
+/* ════════ CARETAKER: patients, account, important medicines ════════ */
+.section-title .pt-add {
+    padding: 0.6rem 1rem; border: none; border-radius: 10px;
+    background: var(--primary); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+.section-title:has(.pt-add) { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.pt-help { font-size: 0.85rem; color: var(--text-secondary); max-width: 75ch; margin-bottom: 1rem; }
+.pt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.pt-empty { color: var(--text-secondary); }
+.pt-card {
+    background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--border-radius);
+    padding: 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; box-shadow: var(--shadow-glass);
+    color: var(--text-primary);
+}
+.pt-card.active { border: 2px solid var(--primary); }
+.pt-card header { display: flex; justify-content: space-between; align-items: center; }
+.pt-card header strong { font-size: 1.1rem; }
+.pt-card p { font-size: 0.85rem; color: var(--text-secondary); }
+.pt-card small { font-size: 0.78rem; color: var(--text-secondary); }
+.pt-active { font-size: 0.7rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; }
+.pt-conds { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pt-cond { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px; background: #FEF3C7; color: #92400E; }
+.pt-cond.none { background: var(--bg-color); color: var(--text-secondary); }
+.pt-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.3rem; }
+.pt-actions button {
+    padding: 0.45rem 0.8rem; border-radius: 8px; border: 1px solid var(--primary);
+    background: var(--primary); color: #fff; font: inherit; font-size: 0.8rem; cursor: pointer;
+}
+.pt-actions button.secondary { background: transparent; color: var(--primary); }
+
+.pt-modal { max-height: 92vh; overflow-y: auto; }
+.pt-modal .pt-form { box-shadow: none; border: none; padding: 0; background: transparent; }
+.closePatient { position: absolute; top: 1rem; right: 1.25rem; font-size: 1.6rem; cursor: pointer; color: var(--text-secondary); }
+.care-form select {
+    padding: 0.7rem 0.9rem; border-radius: 10px; border: 1px solid var(--border-color);
+    background: var(--bg-color); color: var(--text-primary); font: inherit;
+}
+.pt-chips { grid-column: 1 / -1; border: none; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.pt-chips legend { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 0.4rem; }
+.pt-chip {
+    flex-direction: row !important; align-items: center; gap: 0.4rem !important;
+    border: 1px solid var(--border-color); border-radius: 999px; padding: 0.35rem 0.8rem;
+    font-size: 0.8rem !important; color: var(--text-primary) !important; cursor: pointer;
+}
+.pt-chip:has(input:checked) { border-color: var(--primary); background: rgba(59, 130, 246, 0.12); }
+.pt-needs { grid-column: 1 / -1; font-size: 0.85rem; font-weight: 600; color: var(--primary); }
+
+.acct-id { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.2rem; }
+.acct-id span { font-size: 0.85rem; color: var(--text-secondary); }
+.acct-id strong { font-size: 1.8rem; letter-spacing: 0.12em; color: var(--primary); user-select: all; }
+.acct-id small { font-size: 0.78rem; color: var(--text-secondary); }
+
+.patient-switch {
+    font: inherit; font-size: 0.75rem; color: var(--text-secondary);
+    background: transparent; border: 1px solid var(--border-color); border-radius: 6px; padding: 0.1rem 0.3rem;
+}
+.important-chip {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    font-size: 0.68rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px;
+    background: #FEF3C7; color: #92400E; vertical-align: middle;
+}
+.toast em { font-style: normal; font-weight: 700; color: var(--text-primary); }
+.acct-error { grid-column: 1 / -1; color: var(--danger); font-weight: 600; font-size: 0.85rem; }

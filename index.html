@@ -17,105 +17,355 @@
         <header class="login-head">
             <div class="brand-icon"><i class="fa-solid fa-pills"></i></div>
             <h1>SmartMed</h1>
-            <p>Who is using this phone?</p>
         </header>
 
-        <p class="linked-note" id="linkedNote" hidden></p>
+        <!-- ───────── 1. Who is using this phone ───────── -->
+        <section id="roleScreen" class="login-screen" hidden>
+            <p class="login-q">Who is using this phone?</p>
 
-        <!-- Patient: one big tap, no password to remember -->
-        <button class="role-card patient" id="patientBtn">
-            <img src="assets/grandmother_avatar.png" alt="">
-            <span class="role-text">
-                <strong>I take medicines</strong>
-                <span id="patientNameLabel">Meenakshi Paati</span>
-            </span>
-            <i class="fa-solid fa-chevron-right"></i>
-        </button>
+            <!-- Patient: one big tap, no password to remember -->
+            <button class="role-card patient" id="patientBtn">
+                <img src="assets/grandmother_avatar.png" alt="">
+                <span class="role-text">
+                    <strong>I take medicines</strong>
+                    <span id="patientNameLabel"></span>
+                </span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
 
-        <!-- Caretaker: PIN protected -->
-        <button class="role-card caretaker" id="caretakerBtn">
-            <span class="role-icon"><i class="fa-solid fa-user-nurse"></i></span>
-            <span class="role-text">
-                <strong>I am the caretaker</strong>
-                <span>Manage medicines &amp; get alerts</span>
-            </span>
-            <i class="fa-solid fa-chevron-right"></i>
-        </button>
+            <!-- Caretaker: own account, PIN protected -->
+            <button class="role-card caretaker" id="caretakerBtn">
+                <span class="role-icon"><i class="fa-solid fa-user-nurse"></i></span>
+                <span class="role-text">
+                    <strong>I am the caretaker</strong>
+                    <span id="caretakerLabel">Manage medicines &amp; get alerts</span>
+                </span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
 
-        <form class="pin-form" id="pinForm" hidden>
-            <label for="pinInput">Enter caretaker PIN</label>
-            <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="8"
-                placeholder="••••">
-            <p class="pin-error" id="pinError" hidden>Wrong PIN. Please try again.</p>
-            <button type="submit" class="big-btn">Open dashboard</button>
-            <small class="pin-hint">Demo PIN is 1234. You can change it in caretaker settings.</small>
-        </form>
+        </section>
+
+        <!-- ───────── Caretaker: log in (email + password) ───────── -->
+        <section id="loginScreen" class="login-screen" hidden>
+            <p class="login-q">Caretaker log in</p>
+            <form class="pin-form setup-form" id="loginForm">
+                <label>Email
+                    <input type="email" id="liEmail" required autocomplete="email">
+                </label>
+                <label>Password
+                    <input type="password" id="liPassword" required autocomplete="current-password">
+                </label>
+                <p class="pin-error" id="loginError" hidden></p>
+                <button type="submit" class="big-btn" id="loginBtn">Log in</button>
+                <button type="button" class="link-btn" id="toSetup">New caretaker? Create an account</button>
+            </form>
+            <button class="link-btn" id="loginBack">Back</button>
+        </section>
+
+        <!-- ───────── 2a. Patient: enter the caretaker's ID (first time, or after a long break) ───────── -->
+        <section id="linkScreen" class="login-screen" hidden>
+            <div class="lang-row" id="linkLangs" aria-label="Language"></div>
+            <p class="linked-note" id="welcomeBack" hidden></p>
+            <form id="linkForm" class="pin-form">
+                <label for="idInput" id="enterIdLabel">Enter your caretaker's ID</label>
+                <input id="idInput" class="id-input" type="text" autocomplete="off" autocapitalize="characters"
+                    spellcheck="false" maxlength="14" placeholder="ABCD-2345">
+                <p class="pin-error" id="idError" hidden></p>
+                <p class="pin-hint big" id="enterIdHelp"></p>
+                <button type="submit" class="big-btn" id="idNext">NEXT</button>
+            </form>
+            <button class="link-btn" id="linkBack">Back</button>
+        </section>
+
+        <!-- ───────── 2b. Patient: pick their own name ───────── -->
+        <section id="whoScreen" class="login-screen" hidden>
+            <p class="login-q" id="whoTitle">Who are you?</p>
+            <div class="who-list" id="whoList"></div>
+            <button class="link-btn" id="whoBack">Back</button>
+        </section>
+
+        <!-- ───────── 3a. Caretaker: first time on this phone ───────── -->
+        <section id="setupScreen" class="login-screen" hidden>
+            <p class="login-q">Create your caretaker account</p>
+            <form id="setupForm" class="pin-form setup-form">
+                <label>Your name
+                    <input type="text" id="suName" required autocomplete="name">
+                </label>
+                <label>Gender
+                    <select id="suGender">
+                        <option value="">Prefer not to say</option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                        <option value="other">Other</option>
+                    </select>
+                </label>
+                <fieldset class="chips" id="suConditions">
+                    <legend>Your own health issues (optional)</legend>
+                </fieldset>
+                <label>Email
+                    <input type="email" id="suEmail" required autocomplete="email">
+                </label>
+                <label>Password (at least 6 characters)
+                    <input type="password" id="suPassword" minlength="6" required autocomplete="new-password">
+                </label>
+                <p class="pin-error" id="setupError" hidden></p>
+                <button type="submit" class="big-btn" id="setupBtn">Create account</button>
+                <button type="button" class="link-btn" id="toLogin">Already have an account? Log in</button>
+            </form>
+            <button class="link-btn" id="setupBack">Back</button>
+        </section>
+
+        <!-- ───────── 3b. Caretaker: show the new ID ───────── -->
+        <section id="idScreen" class="login-screen" hidden>
+            <p class="login-q">Your Caretaker ID</p>
+            <div class="id-show" id="idShow"></div>
+            <p class="pin-hint big">Keep it private. Each patient's phone asks for it once, the first time,
+                and again only if the app is not used for 30 days.</p>
+            <button class="big-btn" id="idContinue">Add my first patient</button>
+        </section>
 
     </main>
 
     <script src="js/auth.js"></script>
+    <script src="js/health.js"></script>
+    <script src="js/i18n.js"></script>
     <script src="js/sync.js"></script>
     <script>
         (function () {
-            const profile = Auth.getProfile();
-            document.getElementById('patientNameLabel').textContent = profile.patientName;
-
+            const $ = id => document.getElementById(id);
+            const screens = ['roleScreen', 'loginScreen', 'linkScreen', 'whoScreen', 'setupScreen', 'idScreen'];
+            const show = name => screens.forEach(s => { $(s).hidden = s !== name; });
             const params = new URLSearchParams(window.location.search);
 
-            // ?code=XXXX comes from the caretaker's "Copy patient link": it links this phone.
-            if (params.get('code')) {
-                const code = CloudSync.setCode(params.get('code'));
-                const linked = document.getElementById('linkedNote');
-                linked.textContent = `This phone is now linked to care code ${CloudSync.formatCode(code)}.`;
-                linked.hidden = false;
+            // ── language for the patient's linking screens ──
+            // The patient's own language if this phone was linked before, else the phone's, else Tamil.
+            const oldLink = Auth.getLink();
+            const oldLang = oldLink && Auth.getProfile(oldLink.patientId).language;
+            const phoneLang = (navigator.language || '').split('-')[0];
+            let lang = oldLang || (I18N.strings[phoneLang] && phoneLang !== 'en' ? phoneLang : 'ta');
+            const t = (key, vars) => I18N.t(key, vars, lang);
+
+            function paintLinkText() {
+                document.documentElement.lang = lang;
+                $('enterIdLabel').textContent = t('enterId');
+                $('enterIdHelp').textContent = t('enterIdHelp');
+                $('idNext').textContent = t('next');
+                $('linkBack').textContent = t('back');
+                $('whoTitle').textContent = t('whoAreYou');
+                $('whoBack').textContent = t('back');
+                $('welcomeBack').textContent = t('welcomeBack');
+                [...$('linkLangs').children].forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
             }
 
-            // ?role=caretaker comes from the caretaker page's login guard.
-            const askedRole = params.get('role') || (params.get('code') ? 'link' : null);
-
-            // Grandparents should land straight on their screen when they open the app.
-            let lastRole = null;
-            try { lastRole = localStorage.getItem(Auth.LAST_ROLE_KEY); } catch (e) { }
-            if (!askedRole && lastRole === 'patient' && Auth.isLoggedIn('patient')) {
-                window.location.replace('patient.html');
-                return;
-            }
-
-            document.getElementById('patientBtn').addEventListener('click', () => {
-                Auth.login('patient');
-                window.location.href = 'patient.html';
+            I18N.languages.forEach(l => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.dataset.lang = l.code;
+                b.lang = l.code;
+                b.textContent = l.native;
+                b.addEventListener('click', () => { lang = l.code; paintLinkText(); });
+                $('linkLangs').appendChild(b);
             });
 
-            const pinForm = document.getElementById('pinForm');
-            const pinInput = document.getElementById('pinInput');
-            const pinError = document.getElementById('pinError');
+            // ── patient ──
+            /** Link this phone in the cloud (checks the patient belongs to that Caretaker ID), then open the patient screen. */
+            async function finishPatient(link) {
+                const error = $('idError');
+                try {
+                    const linked = await CloudSync.linkPatient(link.caretakerId, link.patientId);
+                    if (linked === false) {
+                        error.textContent = t('idNotFound');
+                        error.hidden = false;
+                        show('linkScreen');
+                        return;
+                    }
+                } catch (err) {
+                    error.textContent = err.message || t('idUnchecked');
+                    error.hidden = false;
+                    show('linkScreen');
+                    return;
+                }
+                Auth.saveLink(link);
+                Auth.login('patient');
+                window.location.replace('patient.html');
+            }
 
-            document.getElementById('caretakerBtn').addEventListener('click', () => {
-                if (Auth.isLoggedIn('caretaker')) {
+            function openPatient() {
+                if (!Auth.linkNeeded()) {
+                    Auth.touchLink();
+                    Auth.login('patient');
+                    window.location.href = 'patient.html';
+                    return;
+                }
+                paintLinkText();
+                $('welcomeBack').hidden = Auth.linkNeeded() !== 'expired';
+                $('idError').hidden = true;
+                $('idInput').value = '';
+                show('linkScreen');
+                $('idInput').focus();
+            }
+
+            function showWho(caretakerId, patients) {
+                const list = $('whoList');
+                list.innerHTML = '';
+                patients.forEach(p => {
+                    const b = document.createElement('button');
+                    b.className = 'role-card who';
+                    b.innerHTML = `<span class="role-icon"><i class="fa-solid fa-user"></i></span>
+                        <span class="role-text"><strong></strong></span><i class="fa-solid fa-chevron-right"></i>`;
+                    b.querySelector('strong').textContent = p.patientName;
+                    b.addEventListener('click', () =>
+                        finishPatient({ caretakerId, patientId: p.id, patientName: p.patientName }));
+                    list.appendChild(b);
+                });
+                show('whoScreen');
+            }
+
+            $('linkForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = Auth.normalizeId($('idInput').value);
+                const error = $('idError');
+                error.hidden = true;
+                if (id.length < 6) {
+                    error.textContent = t('idNotFound');
+                    error.hidden = false;
+                    return;
+                }
+                $('idNext').disabled = true;
+                let patients = null;
+                try { patients = await Auth.findPatients(id); } catch (err) { patients = null; }
+                $('idNext').disabled = false;
+
+                if (patients === null) {
+                    error.textContent = t('idUnchecked');
+                    error.hidden = false;
+                    return;
+                }
+                if (!patients.length) {
+                    error.textContent = t('idNotFound');
+                    error.hidden = false;
+                    return;
+                }
+                // Same person as before, or only one patient: no need to ask "who are you?".
+                const before = oldLink && oldLink.caretakerId === id && patients.find(p => p.id === oldLink.patientId);
+                const only = patients.length === 1 ? patients[0] : null;
+                const pick = before || only;
+                if (pick) finishPatient({ caretakerId: id, patientId: pick.id, patientName: pick.patientName });
+                else showWho(id, patients);
+            });
+            $('idInput').addEventListener('input', () => {
+                const el = $('idInput');
+                el.value = Auth.formatId(el.value);
+            });
+            $('linkBack').addEventListener('click', () => show('roleScreen'));
+            $('whoBack').addEventListener('click', () => show('linkScreen'));
+
+            // ── caretaker ──
+            function busy(btn, on, text) {
+                btn.disabled = on;
+                if (text) btn.textContent = text;
+            }
+
+            function openCaretaker() {
+                if (Auth.getCaretaker() && Auth.isLoggedIn('caretaker')) {
                     Auth.login('caretaker');
                     window.location.href = 'caretaker.html';
                     return;
                 }
-                pinForm.hidden = false;
-                pinInput.focus();
-            });
+                show('loginScreen');
+                $('liEmail').focus();
+            }
 
-            pinForm.addEventListener('submit', (e) => {
+            $('loginForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                if (Auth.checkPin(pinInput.value)) {
+                $('loginError').hidden = true;
+                busy($('loginBtn'), true, 'Logging in…');
+                try {
+                    const row = await CloudSync.login($('liEmail').value.trim(), $('liPassword').value);
+                    const local = Auth.getCaretaker();
+                    // Same account as before on this phone: keep its patient list; otherwise start fresh, patients come from the cloud.
+                    if (!local || local.id !== row.code) {
+                        Auth.createCaretaker({ id: row.code, name: row.name, gender: row.gender, conditions: row.conditions || [], pin: '' });
+                    }
                     Auth.login('caretaker');
                     window.location.href = 'caretaker.html';
-                } else {
-                    pinError.hidden = false;
-                    pinInput.value = '';
-                    pinInput.focus();
+                } catch (err) {
+                    $('loginError').textContent = err.message;
+                    $('loginError').hidden = false;
+                    busy($('loginBtn'), false, 'Log in');
                 }
             });
+            $('toSetup').addEventListener('click', () => { show('setupScreen'); $('suName').focus(); });
+            $('toLogin').addEventListener('click', () => { show('loginScreen'); $('liEmail').focus(); });
+            $('loginBack').addEventListener('click', () => show('roleScreen'));
 
-            if (askedRole === 'caretaker') {
-                pinForm.hidden = false;
-                pinInput.focus();
+            Health.CONDITIONS.forEach(c => {
+                const label = document.createElement('label');
+                label.className = 'chip';
+                label.innerHTML = `<input type="checkbox" value="${c.key}"><i class="fa-solid ${c.icon}"></i> <span></span>`;
+                label.querySelector('span').textContent = c.label;
+                $('suConditions').appendChild(label);
+            });
+
+            $('setupForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                $('setupError').hidden = true;
+                busy($('setupBtn'), true, 'Creating account…');
+                const fields = {
+                    name: $('suName').value.trim() || 'Caretaker',
+                    gender: $('suGender').value,
+                    conditions: [...$('suConditions').querySelectorAll('input:checked')].map(i => i.value)
+                };
+                try {
+                    const row = await CloudSync.register({ ...fields, email: $('suEmail').value.trim(), password: $('suPassword').value });
+                    const account = Auth.createCaretaker({ ...fields, id: row.code, pin: '' });
+                    Auth.login('caretaker');
+                    $('idShow').textContent = Auth.formatId(account.id);
+                    show('idScreen');
+                } catch (err) {
+                    $('setupError').textContent = err.message;
+                    $('setupError').hidden = false;
+                    busy($('setupBtn'), false, 'Create account');
+                }
+            });
+            $('idContinue').addEventListener('click', () => { window.location.href = 'caretaker.html#addPatient'; });
+            $('setupBack').addEventListener('click', () => show('roleScreen'));
+
+            // ── start ──
+            const account = Auth.getCaretaker();
+            $('caretakerLabel').textContent = account ? `${account.name} · ID ${Auth.formatId(account.id)}` : 'Create your caretaker account';
+            const link = Auth.getLink();
+            $('patientNameLabel').textContent = link && !Auth.linkNeeded() ? link.patientName : 'First time? Have your caretaker\'s ID ready';
+
+            $('patientBtn').addEventListener('click', openPatient);
+            $('caretakerBtn').addEventListener('click', openCaretaker);
+
+            // Setup link from the caretaker: index.html?caretaker=ID&patient=PID links this phone in one tap.
+            const setupCaretaker = Auth.normalizeId(params.get('caretaker'));
+            const setupPatient = (params.get('patient') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (setupCaretaker && setupPatient) {
+                const known = (Auth.getCaretaker()?.id === setupCaretaker ? Auth.getCaretaker().patients : [])
+                    .find(p => p.id === setupPatient);
+                finishPatient({
+                    caretakerId: setupCaretaker,
+                    patientId: setupPatient,
+                    patientName: params.get('name') || known?.patientName || ''
+                });
+                return;
             }
+
+            const askedRole = params.get('role');
+            let lastRole = null;
+            try { lastRole = localStorage.getItem(Auth.LAST_ROLE_KEY); } catch (e) { }
+
+            if (askedRole === 'patient' || (!askedRole && lastRole === 'patient')) {
+                // Grandparents land straight on their screen, or on the ID screen when it is needed.
+                openPatient();
+                return;
+            }
+            show('roleScreen');
+            if (askedRole === 'caretaker') openCaretaker();
+            if (askedRole === 'login') show('loginScreen');
         })();
     </script>
 </body>

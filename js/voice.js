@@ -14,6 +14,7 @@ const Voice = {
     loaded: false,
     loopTimer: null,
     looping: false,
+    rate: 0.85,          // set per patient from Health.screenNeeds (slower for older listeners)
 
     supported() {
         return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -65,7 +66,7 @@ const Voice = {
                 u.lang = tag;
                 const voice = this.find(tag);
                 if (voice) u.voice = voice;
-                u.rate = 0.85;   // a little slower for older listeners
+                u.rate = this.rate;
                 u.volume = 1;
                 let done = false;
                 const finish = (ok) => {

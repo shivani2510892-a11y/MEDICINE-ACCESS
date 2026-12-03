@@ -4,11 +4,12 @@
  */
 
 const StorageManager = {
+    // Medicines, history and the daily reset belong to the active patient.
     KEYS: {
-        MEDICINES: 'smartmed_medicines',
-        HISTORY: 'smartmed_history',
-        SETTINGS: 'smartmed_settings',
-        LAST_DATE: 'smartmed_last_date'
+        get MEDICINES() { return Auth.scopedKey('smartmed_medicines'); },
+        get HISTORY() { return Auth.scopedKey('smartmed_history'); },
+        SETTINGS: 'smartmed_settings',   // this phone's dashboard settings
+        get LAST_DATE() { return Auth.scopedKey('smartmed_last_date'); }
     },
 
     /**
