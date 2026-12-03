@@ -60,7 +60,30 @@
         document.getElementById('cfMissed').value = p.missedAfterMinutes;
         document.getElementById('cfPin').value = p.caretakerPin;
         document.getElementById('cfVoice').checked = !!p.voice;
+        document.getElementById('cfLanguage').value = I18N.strings[p.language] ? p.language : 'en';
         document.getElementById('patientNameNav').textContent = p.patientName;
+    }
+
+    function setupLanguagePicker() {
+        Voice.init();
+        const select = document.getElementById('cfLanguage');
+        const note = document.getElementById('cfVoiceNote');
+        select.innerHTML = I18N.languages
+            .map(l => `<option value="${l.code}">${esc(l.native)}${l.native !== l.name ? ` (${l.name})` : ''}</option>`)
+            .join('');
+
+        document.getElementById('cfHear').addEventListener('click', async () => {
+            const lang = select.value;
+            const info = I18N.info(lang);
+            const spoke = await Voice.say(I18N.t('say_sample', {}, lang), info.speech);
+            note.hidden = spoke;
+            if (!spoke) {
+                note.textContent = `This phone has no ${info.name} voice. On the patient's Android phone: Settings → ` +
+                    `search "Text-to-speech" → Google → Install voice data → ${info.name}. ` +
+                    `Without it, the patient's alarm beeps instead of speaking.`;
+            }
+        });
+        select.addEventListener('change', () => { note.hidden = true; });
     }
 
     function patientLink(code) {
@@ -139,6 +162,7 @@
         // Everything already in the feed counts as seen.
         NotificationManager.notifications.forEach(n => seen.add(n.id));
 
+        setupLanguagePicker();
         fillCareForm();
 
         document.getElementById('careForm').addEventListener('submit', (e) => {
@@ -150,6 +174,7 @@
             p.missedAfterMinutes = Math.max(5, Number(document.getElementById('cfMissed').value) || 30);
             p.caretakerPin = document.getElementById('cfPin').value.trim() || p.caretakerPin;
             p.voice = document.getElementById('cfVoice').checked;
+            p.language = document.getElementById('cfLanguage').value;
             Auth.saveProfile(p);
             fillCareForm();
             const saved = document.getElementById('cfSaved');

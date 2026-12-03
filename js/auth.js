@@ -20,7 +20,8 @@ const Auth = {
         caretakerPin: '1234',
         repeatMinutes: 5,        // patient alarm repeats every N minutes until taken
         missedAfterMinutes: 30,  // caretaker gets a MISSED alert after N minutes
-        voice: true              // read instructions aloud on the patient screen
+        voice: true,             // speak prompts and alarms on the patient screen
+        language: 'ta'           // patient screen language, see js/i18n.js
     },
 
     getProfile() {

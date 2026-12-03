@@ -115,7 +115,7 @@ test('caretaker sets up, patient joins: same medicines, caretaker PIN stays loca
     const caretaker = makePhone(now);
     const patient = makePhone(now);
 
-    caretaker.run(`const p = Auth.getProfile(); p.patientName = 'Lakshmi Ammamma'; p.caretakerPin = '9876'; Auth.saveProfile(p);`);
+    caretaker.run(`const p = Auth.getProfile(); p.patientName = 'Lakshmi Ammamma'; p.caretakerPin = '9876'; p.language = 'te'; Auth.saveProfile(p);`);
     caretaker.run(`MedicineManager.markTaken('med-2')`); // a local change made before connecting
 
     assert.equal(await caretaker.connect(cloud), 'on');
@@ -132,6 +132,7 @@ test('caretaker sets up, patient joins: same medicines, caretaker PIN stays loca
         'cloud copy wins when joining an existing household'
     );
     assert.equal(patient.profile().patientName, 'Lakshmi Ammamma');
+    assert.equal(patient.profile().language, 'te', 'patient screen language follows the caretaker');
     assert.equal(patient.profile().caretakerPin, '1234', "patient phone keeps its own PIN, not the caretaker's");
 });
 

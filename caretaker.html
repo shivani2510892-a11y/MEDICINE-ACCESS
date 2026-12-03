@@ -1046,7 +1046,7 @@
                     <input
                         type="text"
                         id="dose"
-                        placeholder="Dose (e.g. 1 tablet)">
+                        placeholder="Dose, e.g. 2 tablets (spoken in the patient's language)">
 
                     <input
                         type="text"
@@ -1343,9 +1343,19 @@
                     <input type="password" id="cfPin" inputmode="numeric" minlength="4" maxlength="8" required>
                 </label>
 
+                <label>Patient's language (screen and voice)
+                    <span class="care-lang-row">
+                        <select id="cfLanguage"></select>
+                        <button type="button" id="cfHear" class="care-hear" title="Hear a sample on this phone">
+                            <i class="fa-solid fa-volume-high"></i> Hear it
+                        </button>
+                    </span>
+                    <small id="cfVoiceNote" class="care-voice-note" hidden></small>
+                </label>
+
                 <label class="care-check">
                     <input type="checkbox" id="cfVoice">
-                    Read instructions aloud on the patient screen
+                    Speak alarms and instructions aloud (beeps if turned off)
                 </label>
 
                 <button type="submit">Save settings</button>
@@ -1460,6 +1470,10 @@
     <script src="js/app.js"></script>
 
     <script src="js/care.js"></script>
+
+    <script src="js/i18n.js"></script>
+
+    <script src="js/voice.js"></script>
 
     <script src="js/sync.js"></script>
 
